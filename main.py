@@ -23,6 +23,7 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 # ---------------- منابع گسترده پروکسی و V2Ray ----------------
 PROXY_SOURCES = [
     "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt",
+    "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/mtproto.txt",
     "https://raw.githubusercontent.com/MisterOrangeGreen/proxy-list/main/all_proxies.txt",
     "https://raw.githubusercontent.com/suryadev-sm/free-mtproto-proxy-list/main/proxies.txt",
     "https://raw.githubusercontent.com/hookzof/socks5_list/master/tg/mtproto.json",
@@ -32,25 +33,48 @@ PROXY_SOURCES = [
     "https://raw.githubusercontent.com/yemixzy/mtproto/main/proxies.txt",
     "https://raw.githubusercontent.com/rdavydov/proxy-list/main/proxies_tg.txt",
     "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/tg/data.txt",
+    "https://raw.githubusercontent.com/Argh94/Proxy-List/main/MTProto.txt",
+    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/MTPROTO.txt",
+    "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt",
+    "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt",
+    "https://raw.githubusercontent.com/mmpx12/proxy-list/master/socks5.txt",
+    "https://raw.githubusercontent.com/elliottophellia/proxylist/master/results/socks5/mix/socks5.txt",
+    "https://raw.githubusercontent.com/v2ray-config/Telegram-Proxy/main/proxies.txt",
+    "https://raw.githubusercontent.com/MortezaBashsiz/Telegram_proxy/main/proxy.txt",
+    "https://raw.githubusercontent.com/Hyperion-14/MTProto-Proxy-List/main/proxies.txt",
 ]
 
 V2_SOURCES = [
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_base64_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub2.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub3.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub4.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub5.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub6.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/vmess.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/trojan.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/ss.txt",
     "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge_base64.txt",
     "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
     "https://raw.githubusercontent.com/peasftw/v2ray-configs/main/sub.txt",
     "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/vless.txt",
     "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/vmess.txt",
     "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/trojan.txt",
+    "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/shadowsocks.txt",
+    "https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt",
+    "https://raw.githubusercontent.com/yebekhe/TVC/main/subscriptions/xray/normal/mix",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vmess",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/vless",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/trojan",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/splitted/ss",
+    "https://raw.githubusercontent.com/ripaozhou/freenode/main/sub",
+    "https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub",
+    "https://raw.githubusercontent.com/freefq/free/master/v2",
 ]
 
 PROXY_QUERIES = [
@@ -59,6 +83,7 @@ PROXY_QUERIES = [
     "free mtproto proxies",
     "mtproto telegram",
     "tg proxy secret",
+    "socks5 telegram proxy",
 ]
 
 V2_QUERIES = [
@@ -67,19 +92,21 @@ V2_QUERIES = [
     "vless vmess configs",
     "trojan vless subscription",
     "v2ray sub iran",
+    "xray reality vless",
 ]
 
 PROXY_FILES = [
     "README.md", "all_proxies.txt", "proxies.txt", "proxy.txt", "mtproto.txt",
     "mtproto_proxies.txt", "telegram_proxies.txt", "proxies/mtproto.txt",
-    "tg.txt", "mtproto.json", "list.txt"
+    "MTProto.txt", "tg.txt", "mtproto.json", "list.txt"
 ]
 
 V2_FILES = [
     "README.md", "configs.txt", "all_configs.txt", "All_Configs_Sub.txt", "sub.txt",
     "subscription.txt", "v2ray.txt", "vless.txt", "vmess.txt", "trojan.txt", "ss.txt",
     "Splitted-By-Protocol/vless.txt", "Splitted-By-Protocol/vmess.txt",
-    "Splitted-By-Protocol/trojan.txt", "Splitted-By-Protocol/ss.txt", "sub/sub_merge.txt"
+    "Splitted-By-Protocol/trojan.txt", "Splitted-By-Protocol/ss.txt", "sub/sub_merge.txt",
+    "subscriptions/xray/normal/mix"
 ]
 
 # ---------------- متن‌های متنوع و غیرتکراری ----------------
@@ -138,6 +165,7 @@ IMAGES = [
     "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1080&q=80",
 ]
 
+
 # ---------------- سرور سلامت برای Fly.io ----------------
 class HealthHandler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -160,7 +188,9 @@ def start_health_server():
 STATE_FILE = os.path.join(DATA_DIR, "state.json")
 slock = threading.Lock()
 plock = threading.Lock()
+tlock = threading.Lock()
 pool = {"proxy": [], "v2": []}
+tg_pool = {"proxy": [], "v2": []}
 
 
 def load_state():
@@ -176,6 +206,8 @@ def load_state():
     data.setdefault("gate_msgs", {})
     data.setdefault("found_proxy", [])
     data.setdefault("found_v2", [])
+    data.setdefault("tg_proxy", [])
+    data.setdefault("tg_v2", [])
     return data
 
 
@@ -196,8 +228,10 @@ def save_state():
 
 # ---------------- ارتباط با تلگرام ----------------
 def tg(method, **params):
-    data = {k: (json.dumps(v) if isinstance(v, (dict, list, bool)) else v)
-            for k, v in params.items() if v is not None}
+    data = {
+        k: (json.dumps(v) if isinstance(v, (dict, list, bool)) else v)
+        for k, v in params.items() if v is not None
+    }
     req = urllib.request.Request(API + method, urllib.parse.urlencode(data).encode())
     try:
         with urllib.request.urlopen(req, timeout=75) as r:
@@ -207,6 +241,17 @@ def tg(method, **params):
     except Exception as e:
         print("tg error", method, e)
     return {}
+
+
+def get_bot_username():
+    env_user = os.environ.get("BOT_USERNAME", "").lstrip("@").strip()
+    if env_user:
+        return env_user
+    info = tg("getMe")
+    return (info.get("result") or {}).get("username") or "bot"
+
+
+BOT_USER = get_bot_username()
 
 
 def say(chat, text, buttons=None):
@@ -366,12 +411,61 @@ def gather(kind, parser):
     return merged
 
 
+def ingest_text_sources(text: str):
+    if not text:
+        return
+    found_p = parse_proxies(text)
+    found_v = parse_v2(text)
+    with tlock:
+        if found_p:
+            existing_p = set(tg_pool["proxy"])
+            for p in found_p:
+                if p not in existing_p:
+                    tg_pool["proxy"].append(p)
+                    existing_p.add(p)
+            tg_pool["proxy"] = tg_pool["proxy"][-1500:]
+        if found_v:
+            existing_v = {x[0] for x in tg_pool["v2"]}
+            for item in found_v:
+                if item[0] not in existing_v:
+                    tg_pool["v2"].append(item)
+                    existing_v.add(item[0])
+            tg_pool["v2"] = tg_pool["v2"][-1500:]
+
+
+def extract_msg_text(msg: dict) -> str:
+    parts = []
+    for k in ("text", "caption"):
+        if isinstance(msg.get(k), str):
+            parts.append(msg[k])
+    return "\n".join(parts)
+
+
+def poll_telegram_sources():
+    offset = None
+    while True:
+        try:
+            res = tg("getUpdates", offset=offset, timeout=50)
+            for upd in res.get("result", []):
+                offset = upd["update_id"] + 1
+                msg = upd.get("message") or upd.get("channel_post") or upd.get("edited_channel_post")
+                if isinstance(msg, dict):
+                    ingest_text_sources(extract_msg_text(msg))
+        except Exception as e:
+            print("poll error:", e)
+            time.sleep(5)
+
+
 def refresh():
-    cands = list(dict.fromkeys(gather("proxy", parse_proxies)))
+    with tlock:
+        extra_p = list(tg_pool["proxy"])
+        extra_v = list(tg_pool["v2"])
+
+    cands = list(dict.fromkeys(gather("proxy", parse_proxies) + extra_p))
     random.shuffle(cands)
     ok_p = keep_alive(cands[:MAX_TEST], lambda p: (p[0], p[1]))
 
-    v2 = list(dict.fromkeys(gather("v2", parse_v2)))
+    v2 = list(dict.fromkeys(gather("v2", parse_v2) + extra_v))
     random.shuffle(v2)
     ok_v = keep_alive(v2[:MAX_TEST], lambda it: (it[1], it[2]))
 
@@ -508,4 +602,19 @@ def scheduler():
 def is_member(uid):
     r = tg("getChatMember", chat_id=CHANNEL, user_id=uid)
     status = r.get("result", {}).get("status")
-    if not r
+    if not r:
+        return False
+    return status in ("member", "administrator", "creator")
+
+
+def main():
+    start_health_server()
+    threading.Thread(target=poll_telegram_sources, daemon=True).start()
+    threading.Thread(target=refresher, daemon=True).start()
+    threading.Thread(target=scheduler, daemon=True).start()
+    while True:
+        time.sleep(3600)
+
+
+if __name__ == "__main__":
+    main()
