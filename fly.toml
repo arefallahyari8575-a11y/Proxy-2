@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for proxy-2-hq5c2a on 2026-12-19T18:24:16Z
+# fly.toml app configuration file generated for proxy-2-5njwkq on 2026-12-19T19:52:26Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'proxy-2-hq5c2a'
+app = 'proxy-2-5njwkq'
 primary_region = 'iad'
 
 [build]
