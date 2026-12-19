@@ -3,48 +3,86 @@ import urllib.request, urllib.parse, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-# ---------------- تنظیمات (از Variables سرویس خوانده می‌شود) ----------------
+# ---------------- تنظیمات (از Variables / Secrets خوانده می‌شود) ----------------
 TOKEN = os.environ["BOT_TOKEN"]
 CHANNEL = os.environ.get("CHANNEL", "@ProxyDailyIR")
 DATA_DIR = os.environ.get("DATA_DIR", ".")
 CHANNEL_URL = "https://t.me/" + CHANNEL.lstrip("@")
 API = "https://api.telegram.org/bot%s/" % TOKEN
 
-POST_EVERY = 4 * 3600      # فاصله‌ی پست کانال
-REFRESH_EVERY = 30 * 60    # هر چند دقیقه منابع دوباره جمع و تست شوند
-PER_POST = 5               # تعداد پروکسی در هر پست کانال
-PER_CLICK = 5              # تعداد پروکسی در هر درخواست ربات
-V2_PER_CLICK = 4           # تعداد کانفیگ V2Ray در هر درخواست ربات
-MAX_TEST = 400             # حداکثر موردی که در هر دور تست می‌شود
-DISCOVER = os.environ.get("DISCOVER", "1") == "1"   # جست‌وجوی خودکار منبع جدید (با 0 خاموش می‌شود)
-DISCOVER_EVERY = 24 * 3600                          # هر چند وقت یک‌بار منبع جدید جست‌وجو شود
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")   # اختیاری؛ سقف درخواست گیت‌هاب را بالاتر می‌برد
+POST_EVERY = int(os.environ.get("POST_EVERY", str(4 * 3600)))
+REFRESH_EVERY = int(os.environ.get("REFRESH_EVERY", str(25 * 60)))
+PER_POST = int(os.environ.get("PER_POST", "5"))
+PER_CLICK = int(os.environ.get("PER_CLICK", "5"))
+V2_PER_CLICK = int(os.environ.get("V2_PER_CLICK", "4"))
+MAX_TEST = int(os.environ.get("MAX_TEST", "600"))
+DISCOVER = os.environ.get("DISCOVER", "1") == "1"
+DISCOVER_EVERY = int(os.environ.get("DISCOVER_EVERY", str(12 * 3600)))
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
-# منابع ثابت (همه تست شده‌اند). منابع جدید را ربات خودش پیدا می‌کند.
+# ---------------- منابع گسترده پروکسی و V2Ray ----------------
 PROXY_SOURCES = [
     "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt",
     "https://raw.githubusercontent.com/MisterOrangeGreen/proxy-list/main/all_proxies.txt",
     "https://raw.githubusercontent.com/suryadev-sm/free-mtproto-proxy-list/main/proxies.txt",
+    "https://raw.githubusercontent.com/hookzof/socks5_list/master/tg/mtproto.json",
+    "https://raw.githubusercontent.com/ALIILAPRO/MTProtoProxy/main/README.md",
+    "https://raw.githubusercontent.com/imi82/mtproto/main/README.md",
+    "https://raw.githubusercontent.com/soroushmirzaei/telegram-proxies-list/main/README.md",
+    "https://raw.githubusercontent.com/yemixzy/mtproto/main/proxies.txt",
+    "https://raw.githubusercontent.com/rdavydov/proxy-list/main/proxies_tg.txt",
+    "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/tg/data.txt",
 ]
+
 V2_SOURCES = [
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub1.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub2.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub3.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Sub4.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/vmess.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/vless.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/trojan.txt",
+    "https://raw.githubusercontent.com/barry-far/V2ray-config/main/Splitted-By-Protocol/ss.txt",
+    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
+    "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
+    "https://raw.githubusercontent.com/mfuu/v2ray/master/v2ray",
+    "https://raw.githubusercontent.com/peasftw/v2ray-configs/main/sub.txt",
+    "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/vless.txt",
+    "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/vmess.txt",
+    "https://raw.githubusercontent.com/itsyebekhe/tx-v2ray/main/trojan.txt",
 ]
 
-# عبارت‌های جست‌وجو و نام فایل‌های رایج برای پیدا کردن منبع جدید
-PROXY_QUERIES = ["mtproto proxy", "telegram proxy list", "free mtproto proxies"]
-V2_QUERIES = ["v2ray configs", "free v2ray subscription", "vless vmess configs"]
-PROXY_FILES = ["README.md", "all_proxies.txt", "proxies.txt", "proxy.txt", "mtproto.txt",
-               "mtproto_proxies.txt", "telegram_proxies.txt", "proxies/mtproto.txt"]
-V2_FILES = ["README.md", "configs.txt", "all_configs.txt", "All_Configs_Sub.txt", "sub.txt",
-            "subscription.txt", "v2ray.txt", "vless.txt", "vmess.txt", "trojan.txt",
-            "Splitted-By-Protocol/vless.txt", "Splitted-By-Protocol/vmess.txt",
-            "Splitted-By-Protocol/trojan.txt"]
+PROXY_QUERIES = [
+    "mtproto proxy",
+    "telegram proxy list",
+    "free mtproto proxies",
+    "mtproto telegram",
+    "tg proxy secret",
+]
 
+V2_QUERIES = [
+    "v2ray configs",
+    "free v2ray subscription",
+    "vless vmess configs",
+    "trojan vless subscription",
+    "v2ray sub iran",
+]
+
+PROXY_FILES = [
+    "README.md", "all_proxies.txt", "proxies.txt", "proxy.txt", "mtproto.txt",
+    "mtproto_proxies.txt", "telegram_proxies.txt", "proxies/mtproto.txt",
+    "tg.txt", "mtproto.json", "list.txt"
+]
+
+V2_FILES = [
+    "README.md", "configs.txt", "all_configs.txt", "All_Configs_Sub.txt", "sub.txt",
+    "subscription.txt", "v2ray.txt", "vless.txt", "vmess.txt", "trojan.txt", "ss.txt",
+    "Splitted-By-Protocol/vless.txt", "Splitted-By-Protocol/vmess.txt",
+    "Splitted-By-Protocol/trojan.txt", "Splitted-By-Protocol/ss.txt", "sub/sub_merge.txt"
+]
+
+# ---------------- متن‌های متنوع و غیرتکراری ----------------
 QUOTES = [
     "هر شبِ تاریک، پشتِ سرش یک صبحِ روشن پنهان کرده است.",
     "راه را کسی پیدا می‌کند که از قدم‌های کوچک نترسد.",
@@ -76,9 +114,31 @@ QUOTES = [
     "گاهی یک اتصال ساده دنیایی را به هم نزدیک می‌کند.",
     "صبر ترجمه‌ی زیبای امید است.",
     "هر روز فرصتی تازه است برای وصل شدن دوباره.",
+    "ساده‌ترین مسیرها، گاهی زیباترین منظره‌ها را دارند.",
+    "در اوج شلوغی هم می‌توان یک گوشه‌ی آرام ساخت.",
 ]
 
-# ---------------- سرور سلامت برای پاسخ به Health Check در Fly.io ----------------
+# ---------------- عکس‌های تصادفی و غیرتکراری ----------------
+IMAGES = [
+    "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1080&q=80",
+    "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1080&q=80",
+]
+
+# ---------------- سرور سلامت برای Fly.io ----------------
 class HealthHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -96,7 +156,7 @@ def start_health_server():
     print("Health server running on 0.0.0.0:%d" % port)
 
 
-# ---------------- ذخیره‌ی وضعیت (پست‌های ارسال‌شده و ...) ----------------
+# ---------------- ذخیره‌سازی وضعیت ----------------
 STATE_FILE = os.path.join(DATA_DIR, "state.json")
 slock = threading.Lock()
 plock = threading.Lock()
@@ -106,9 +166,17 @@ pool = {"proxy": [], "v2": []}
 def load_state():
     try:
         with open(STATE_FILE) as f:
-            return json.load(f)
+            data = json.load(f)
     except Exception:
-        return {"posted": [], "quotes_used": [], "last_post": 0}
+        data = {}
+    data.setdefault("posted", [])
+    data.setdefault("quotes_used", [])
+    data.setdefault("images_used", [])
+    data.setdefault("last_post", 0)
+    data.setdefault("gate_msgs", {})
+    data.setdefault("found_proxy", [])
+    data.setdefault("found_v2", [])
+    return data
 
 
 state = load_state()
@@ -142,21 +210,70 @@ def tg(method, **params):
 
 
 def say(chat, text, buttons=None):
-    return tg("sendMessage", chat_id=chat, text=text, parse_mode="HTML",
-              disable_web_page_preview=True,
-              reply_markup={"inline_keyboard": buttons} if buttons else None)
+    return tg(
+        "sendMessage",
+        chat_id=chat,
+        text=text,
+        parse_mode="HTML",
+        disable_web_page_preview=True,
+        reply_markup={"inline_keyboard": buttons} if buttons else None,
+    )
+
+
+def send_photo_smart(chat, photo_url, caption, buttons=None):
+    r = tg(
+        "sendPhoto",
+        chat_id=chat,
+        photo=photo_url,
+        caption=caption,
+        parse_mode="HTML",
+        reply_markup={"inline_keyboard": buttons} if buttons else None,
+    )
+    if r.get("ok"):
+        return r
+    return say(chat, caption, buttons=buttons)
+
+
+def delete_msg(chat, message_id):
+    if not chat or not message_id:
+        return
+    tg("deleteMessage", chat_id=chat, message_id=message_id)
+
+
+# ---------------- انتخاب غیرتکراری متن و عکس ----------------
+def pick_unique_item(pool_list, used_key):
+    with slock:
+        used = set(state.get(used_key, []))
+        left = [i for i in range(len(pool_list)) if i not in used]
+        if not left:
+            used = set()
+            left = list(range(len(pool_list)))
+        idx = random.choice(left)
+        used.add(idx)
+        state[used_key] = sorted(used)
+        save_state()
+    return pool_list[idx]
+
+
+def pick_unique_quote():
+    return pick_unique_item(QUOTES, "quotes_used")
+
+
+def pick_unique_image():
+    return pick_unique_item(IMAGES, "images_used")
 
 
 # ---------------- جمع‌آوری و تست ----------------
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read(12_000_000).decode("utf-8", "ignore")
+        return r.read(15_000_000).decode("utf-8", "ignore")
 
 
 def link(p):
     return "https://t.me/proxy?server=%s&port=%d&secret=%s" % (
-        p[0], p[1], urllib.parse.quote(p[2], safe=""))
+        p[0], p[1], urllib.parse.quote(p[2], safe="")
+    )
 
 
 def parse_proxies(text):
@@ -167,7 +284,7 @@ def parse_proxies(text):
             s, p, sec = q["server"][0], int(q["port"][0]), q["secret"][0]
         except (KeyError, ValueError):
             continue
-        if 0 < p < 65536:
+        if 0 < p < 65536 and sec:
             out[(s, p, sec)] = 1
     return list(out)
 
@@ -197,7 +314,7 @@ def v2_hostport(c):
 def parse_v2(text):
     pat = r'(?:vmess|vless|trojan|ss)://[^\s"<>]+'
     found = re.findall(pat, text)
-    if not found:  # شاید کل فایل base64 باشد
+    if not found:
         try:
             found = re.findall(pat, b64(text).decode("utf-8", "ignore"))
         except Exception:
@@ -221,14 +338,16 @@ def alive(hp):
 def keep_alive(items, hp_of):
     if not items:
         return []
-    with ThreadPoolExecutor(40) as ex:
+    with ThreadPoolExecutor(50) as ex:
         res = list(ex.map(lambda it: alive(hp_of(it)), items))
     return [it for it, g in zip(items, res) if g]
 
 
 def all_sources(kind):
     static = PROXY_SOURCES if kind == "proxy" else V2_SOURCES
-    return list(dict.fromkeys(static + state.get("found_" + kind, [])))
+    with slock:
+        dyn = list(state.get("found_" + kind, []))
+    return list(dict.fromkeys(static + dyn))
 
 
 def gather(kind, parser):
@@ -238,7 +357,8 @@ def gather(kind, parser):
         except Exception as e:
             print("source failed:", u, e)
             return []
-    with ThreadPoolExecutor(8) as ex:
+
+    with ThreadPoolExecutor(12) as ex:
         results = list(ex.map(one, all_sources(kind)))
     merged = []
     for r in results:
@@ -263,12 +383,14 @@ def refresh():
     print("refresh done: proxies=%d/%d v2=%d/%d" % (len(ok_p), len(cands), len(ok_v), len(v2)))
 
 
-# ---------------- جست‌وجوی خودکار منبع جدید در گیت‌هاب ----------------
+# ---------------- جست‌وجوی خودکار منابع جدید در گیت‌هاب ----------------
 def gh_search(query):
-    since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 30 * 86400))
-    url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
-        {"q": "%s in:name,description pushed:>%s" % (query, since),
-         "sort": "updated", "per_page": 15})
+    since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 45 * 86400))
+    url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode({
+        "q": "%s in:name,description pushed:>%s" % (query, since),
+        "sort": "updated",
+        "per_page": 20,
+    })
     headers = {"User-Agent": "Mozilla/5.0", "Accept": "application/vnd.github+json"}
     if GITHUB_TOKEN:
         headers["Authorization"] = "Bearer " + GITHUB_TOKEN
@@ -284,27 +406,32 @@ def discover_kind(queries, files, parser):
             repos += gh_search(q)
         except Exception as e:
             print("github search failed:", q, e)
-        time.sleep(7)  # سقف جست‌وجوی گیت‌هاب: ۱۰ بار در دقیقه
+        time.sleep(7)
     repos = list(dict.fromkeys(repos))
-    urls = ["https://raw.githubusercontent.com/%s/%s/%s" % (name, br, urllib.parse.quote(f))
-            for name, br in repos for f in files]
+    urls = [
+        "https://raw.githubusercontent.com/%s/%s/%s" % (name, br, urllib.parse.quote(f))
+        for name, br in repos for f in files
+    ]
 
     def check(u):
         try:
             return u if parser(fetch(u)) else None
         except Exception:
             return None
-    with ThreadPoolExecutor(10) as ex:
+
+    with ThreadPoolExecutor(12) as ex:
         good = [u for u in ex.map(check, urls) if u]
-    return repos, good[:40]
+    return repos, good[:60]
 
 
 def discover():
     rp, good_p = discover_kind(PROXY_QUERIES, PROXY_FILES, parse_proxies)
     rv, good_v = discover_kind(V2_QUERIES, V2_FILES, parse_v2)
-    if rp or rv:
-        state["found_proxy"] = good_p
-        state["found_v2"] = good_v
+    with slock:
+        if rp:
+            state["found_proxy"] = good_p
+        if rv:
+            state["found_v2"] = good_v
         state["last_discover"] = time.time()
         save_state()
     print("discover done: repos=%d/%d new sources: proxy=%d v2=%d"
@@ -323,42 +450,41 @@ def refresher():
         time.sleep(REFRESH_EVERY)
 
 
-# ---------------- پست کانال ----------------
-def pick_unique_quote():
-    used = set(state.get("quotes_used", []))
-    left = [i for i in range(len(QUOTES)) if i not in used]
-    if not left:
-        used, left = set(), list(range(len(QUOTES)))
-    i = random.choice(left)
-    used.add(i)
-    state["quotes_used"] = sorted(used)
-    return QUOTES[i]
-
-
+# ---------------- پست خودکار کانال ----------------
 def bot_button():
-    return [{"text": "🤖 پروکسی و V2Ray بیشتر در ربات", "url": "https://t.me/" + BOT_USER}]
+    return [{"text": "🤖 ورود به ربات (پروکسی و V2Ray)", "url": "https://t.me/" + BOT_USER}]
 
 
 def post_to_channel():
-    posted = set(state["posted"])
+    with slock:
+        posted = set(state.get("posted", []))
     with plock:
         fresh = [p for p in pool["proxy"] if link(p) not in posted]
     if not fresh:
         return False
     random.shuffle(fresh)
     chosen = fresh[:PER_POST]
-    text = ("🔥 <b>پروکسی‌های جدید</b>\n\n<i>«%s»</i>\n\n"
-            "✅ اتصال به سرور تست شد\n👇 برای اتصال، روی دکمه بزنید و Connect را انتخاب کنید"
-            % html.escape(pick_unique_quote()))
-    buttons = [[{"text": "🔗 اتصال به پروکسی %d" % (i + 1), "url": link(p)}]
-               for i, p in enumerate(chosen)]
+    quote = html.escape(pick_unique_quote())
+    photo = pick_unique_image()
+    caption = (
+        "🔥 <b>پروکسی‌های جدید و تست‌شده</b>\n\n"
+        "<i>«%s»</i>\n\n"
+        "✅ اتصال به سرور بررسی شد\n"
+        "👇 برای اتصال سریع روی دکمه‌ها بزنید"
+        % quote
+    )
+    buttons = [
+        [{"text": "🔗 اتصال به پروکسی %d" % (i + 1), "url": link(p)}]
+        for i, p in enumerate(chosen)
+    ]
     buttons.append(bot_button())
-    r = say(CHANNEL, text, buttons)
+    r = send_photo_smart(CHANNEL, photo, caption, buttons=buttons)
     if not r.get("ok"):
         print("post failed:", r)
         return False
-    state["posted"] = (state["posted"] + [link(p) for p in chosen])[-5000:]
-    save_state()
+    with slock:
+        state["posted"] = (state.get("posted", []) + [link(p) for p in chosen])[-6000:]
+        save_state()
     return True
 
 
@@ -373,127 +499,13 @@ def scheduler():
             ok = post_to_channel()
         except Exception as e:
             print("post error:", e)
-        # موفق: ۴ ساعت بعد. ناموفق: ۱۰ دقیقه‌ی دیگر دوباره
-        state["last_post"] = time.time() if ok else time.time() - POST_EVERY + 600
-        save_state()
+        with slock:
+            state["last_post"] = time.time() if ok else time.time() - POST_EVERY + 600
+            save_state()
 
 
-# ---------------- ربات (چت خصوصی) ----------------
+# ---------------- مدیریت پیام عضویت و منوی شیشه‌ای ----------------
 def is_member(uid):
     r = tg("getChatMember", chat_id=CHANNEL, user_id=uid)
     status = r.get("result", {}).get("status")
-    if not r.get("ok"):
-        print("getChatMember failed (ربات باید ادمین کانال باشد):", r)
-    return status in ("creator", "administrator", "member")
-
-
-def send_gate(chat):
-    say(chat, "👋 سلام!\nبرای استفاده از ربات ابتدا در کانال عضو شوید، "
-              "بعد دکمه‌ی «✅ عضو شدم» را بزنید.",
-        [[{"text": "📢 عضویت در کانال", "url": CHANNEL_URL}],
-         [{"text": "✅ عضو شدم", "callback_data": "check"}]])
-
-
-def menu_buttons():
-    return [[{"text": "🔐 پروکسی تلگرام", "callback_data": "proxy"}],
-            [{"text": "🌐 کانفیگ V2Ray", "callback_data": "v2"}],
-            [{"text": "📢 کانال ما", "url": CHANNEL_URL}]]
-
-
-def send_menu(chat):
-    say(chat, "✨ خوش آمدید!\nیکی از گزینه‌ها را انتخاب کنید:", menu_buttons())
-
-
-def send_proxies(chat):
-    with plock:
-        items = list(pool["proxy"])
-    if not items:
-        say(chat, "⏳ هنوز در حال جمع‌آوری و تست پروکسی‌ها هستم. چند دقیقه‌ی دیگر دوباره امتحان کنید.",
-            menu_buttons())
-        return
-    chosen = random.sample(items, min(PER_CLICK, len(items)))
-    text = ("🔐 <b>پروکسی‌های تست‌شده</b>\n\n<i>«%s»</i>\n\n👇 برای اتصال روی دکمه بزنید"
-            % html.escape(random.choice(QUOTES)))
-    buttons = [[{"text": "🔗 اتصال به پروکسی %d" % (i + 1), "url": link(p)}]
-               for i, p in enumerate(chosen)]
-    buttons.append([{"text": "🔄 پروکسی‌های دیگر", "callback_data": "proxy"},
-                    {"text": "🏠 منو", "callback_data": "menu"}])
-    say(chat, text, buttons)
-
-
-def send_v2(chat):
-    with plock:
-        items = list(pool["v2"])
-    if not items:
-        say(chat, "⏳ هنوز در حال جمع‌آوری و تست کانفیگ‌ها هستم. چند دقیقه‌ی دیگر دوباره امتحان کنید.",
-            menu_buttons())
-        return
-    chosen = random.sample(items, min(V2_PER_CLICK, len(items)))
-    text = "🌐 <b>کانفیگ‌های V2Ray تست‌شده</b>\n\n<i>«%s»</i>\n\n" % html.escape(random.choice(QUOTES))
-    for c, _, _ in chosen:
-        part = "▫️ <code>%s</code>\n\n" % html.escape(c)
-        if len(text) + len(part) > 3500:
-            break
-        text += part
-    text += ("👆 روی هر کانفیگ بزنید تا کپی شود، بعد در v2rayNG، Hiddify یا Streisand وارد کنید.\n"
-             "⚠️ کانفیگ‌های عمومی را برای کارهای حساس (بانک، حساب‌های مهم) استفاده نکنید.")
-    say(chat, text, [[{"text": "🔄 کانفیگ‌های دیگر", "callback_data": "v2"},
-                      {"text": "🏠 منو", "callback_data": "menu"}]])
-
-
-def handle(u):
-    if "message" in u:
-        m = u["message"]
-        if m["chat"]["type"] != "private" or "from" not in m:
-            return
-        if is_member(m["from"]["id"]):
-            send_menu(m["chat"]["id"])
-        else:
-            send_gate(m["chat"]["id"])
-    elif "callback_query" in u:
-        cq = u["callback_query"]
-        chat = cq["message"]["chat"]["id"]
-        if not is_member(cq["from"]["id"]):
-            tg("answerCallbackQuery", callback_query_id=cq["id"],
-               text="⛔️ ابتدا در کانال عضو شوید", show_alert=True)
-            send_gate(chat)
-            return
-        tg("answerCallbackQuery", callback_query_id=cq["id"])
-        data = cq.get("data")
-        if data == "proxy":
-            send_proxies(chat)
-        elif data == "v2":
-            send_v2(chat)
-        else:
-            send_menu(chat)
-
-
-BOT_USER = ""
-
-
-def main():
-    global BOT_USER
-    start_health_server()
-    me = tg("getMe")
-    if not me.get("ok"):
-        raise SystemExit("توکن اشتباه است یا اتصال به تلگرام برقرار نیست: %s" % me)
-    BOT_USER = me["result"]["username"]
-    print("bot started: @%s  channel: %s" % (BOT_USER, CHANNEL))
-    threading.Thread(target=refresher, daemon=True).start()
-    threading.Thread(target=scheduler, daemon=True).start()
-    offset = None
-    while True:
-        r = tg("getUpdates", offset=offset, timeout=50,
-               allowed_updates=["message", "callback_query"])
-        for u in r.get("result", []):
-            offset = u["update_id"] + 1
-            try:
-                handle(u)
-            except Exception as e:
-                print("handle error:", e)
-        if not r:
-            time.sleep(5)
-
-
-if __name__ == "__main__":
-    main()
+    if not r
