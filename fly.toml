@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for proxy-2-5njwkq on 2026-12-19T19:52:26Z
+# fly.toml app configuration file generated for proxy-2-tyrcja on 2026-12-19T20:33:31Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'proxy-2-5njwkq'
+app = 'proxy-2-tyrcja'
 primary_region = 'iad'
 
 [build]
@@ -16,6 +16,6 @@ primary_region = 'iad'
   processes = ['app']
 
 [[vm]]
-  memory = '1gb'
+  memory = '256mb'
   cpu_kind = 'shared'
   cpus = 1
